@@ -1,0 +1,459 @@
+{
+  "name": "AiWeatherMe",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://api.openweathermap.org/data/2.5/weather?q=Bucharest&appid=6f42f5dbc1f272ecb044749b744875d9&units=metric",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -656,
+        176
+      ],
+      "id": "82380b0a-13db-450e-8a40-5f27d4b0b94f",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c08b83df-1e16-4b86-8bac-1fad3b611cc6",
+              "name": "prompt",
+              "value": "={{\n  $json[\"weather_main\"] === \"Clear\" ?\n    \"replace the background with a hyperrealistic sunny open field, vivid blue sky, natural sunlight, me smiling in the scene, cinematic realism, ultra-detailed background\" :\n  $json[\"weather_main\"] === \"Clouds\" ?\n    \"replace the background with a cinematic overcast valley, dramatic layered clouds, soft lighting, moody atmosphere, me in the scene, ultra-detailed realistic background\" :\n  [\"Rain\", \"Drizzle\", \"Thunderstorm\"].includes($json[\"weather_main\"]) ?\n    \"replace the background with a misty forest during rainfall, soft rain glow, wet ground reflections, cinematic lighting, me slightly wet in the distance, highly detailed rainy atmosphere\" :\n  $json[\"weather_main\"] === \"Snow\" ?\n    \"replace the background with a snowy alpine village, falling snowflakes, cozy winter lights, mountains in the distance, me in a warm jacket, cinematic winter scenery, ultra-detailed\" :\n  [\"Mist\", \"Fog\", \"Haze\", \"Smoke\"].includes($json[\"weather_main\"]) ?\n    \"replace the background with a dreamy foggy forest path at sunrise, golden light rays filtering through thick mist, cinematic composition, me walking slowly, detailed atmospheric background\" :\n  [\"Dust\", \"Sand\", \"Ash\"].includes($json[\"weather_main\"]) ?\n    \"replace the background with a dramatic desert storm scene, warm sandy tones, dust swirling in the air, cinematic lens flare, me with a scarf looking into distance, ultra-detailed scene\" :\n  [\"Squall\", \"Tornado\"].includes($json[\"weather_main\"]) ?\n    \"replace the background with an intense stormy landscape, fast-moving clouds, strong winds bending trees, cinematic epic mood, me standing in a long coat, wide angle, highly detailed background\" :\n    \"replace the background with a soft-lit peaceful environment, minimal natural elements, cinematic realism, me sitting calmly in the distance, ultra-detailed scene\"\n}}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -224,
+        176
+      ],
+      "id": "f24a7140-9da2-43c7-b364-6d26153097d4",
+      "name": "Prompt"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1ffa4b9d-90dc-4899-98a2-176b4183d12d",
+              "name": "temp",
+              "value": "={{ $json.main.temp }}",
+              "type": "string"
+            },
+            {
+              "id": "ecdba65d-d70c-464c-ae71-11d7adf800ab",
+              "name": "description",
+              "value": "={{ $json.weather[0].description }}",
+              "type": "string"
+            },
+            {
+              "id": "7e1e60d4-dda4-428b-87bd-f460db28d721",
+              "name": "weather_main",
+              "value": "={{ $json.weather[0].main }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -448,
+        176
+      ],
+      "id": "ef894c98-64a9-4491-8cf9-a884600eeb63",
+      "name": "Cleanup"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "upload-selfie",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryPropertyName": "selfie"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -880,
+        112
+      ],
+      "id": "5ee32ae7-334b-4e51-abe5-2749f3187743",
+      "name": "Webhook",
+      "webhookId": "7ba0f7ef-a8c1-4099-ad36-88715887c899"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "cb8b45d5-429d-4d80-85b2-5c1beea06f6d",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.stability.ai/v2beta/stable-image/generate/ultra",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer sk-1Ov7NxKcEBAsDbEZkFDA6PUfWDMHOIrd0dr3B5U3XrnWd6pN"
+            },
+            {
+              "name": "Accept",
+              "value": "image/*"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "image",
+              "inputDataFieldName": "selfie0"
+            },
+            {
+              "name": "prompt",
+              "value": "={{ $json['prompt'] }}"
+            },
+            {
+              "name": "mode",
+              "value": "image-to-image"
+            },
+            {
+              "name": "model",
+              "value": "SD3.5-Medium"
+            },
+            {
+              "name": "strength",
+              "value": "0.8"
+            },
+            {
+              "name": "output_format",
+              "value": "png"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9f16e045-e5e3-466f-8de4-9826a386bdd4",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ final_image: $json.final_image, caption: $json.caption }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1104,
+        112
+      ],
+      "id": "1b9527b4-a77e-427a-9960-36eca9546913",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.together.xyz/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 9b5cd5c5d3eac97bd2afe42bf808f7e276be69ddbbdd8b9fd0fdd9115f1f6a48"
+            },
+            {
+              "name": "Content-Type\t",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"mistralai/Mixtral-8x7B-Instruct-v0.1\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a creative agent that writes fun instagram captions.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Wrete a short caption for a photo with a {{ $json.description }} scenery.\"\n    }\n  ],\n  \"temperature\": 0.8,\n  \"top_p\": 0.95,\n  \"max_tokens\": 100\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        240
+      ],
+      "id": "a65f2ed9-5c46-4d23-92d8-46203f44fe58",
+      "name": "Generate Caption",
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4d3b12bc-b5dc-4090-bbcb-0f4589cf4bd8",
+              "name": "caption",
+              "value": "={{ $json.choices[0].message.content }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        240
+      ],
+      "id": "7c127918-369c-4e58-a964-68aacefb0976",
+      "name": "Extract Caption"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "643d0f5c-6903-4899-867e-867037e3332b",
+              "name": "final_image",
+              "value": "={{ $json.secure_url }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "bdf99954-96a6-4505-a1c6-f5dd22531243",
+      "name": "final image"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        880,
+        112
+      ],
+      "id": "0f8b819e-d359-4296-a920-e4fb44b96aa4",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cloudinary.com/v1_1/dsslm96tq/image/upload",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "upload_preset",
+              "value": "AIWeatherMe"
+            },
+            {
+              "name": "api_key",
+              "value": "129461877156693"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1613b3a7-b3f1-41e3-819e-bdb1c07309e1",
+      "name": "HTTP Request4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Cleanup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cleanup": {
+      "main": [
+        [
+          {
+            "node": "Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Generate Caption",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Caption": {
+      "main": [
+        [
+          {
+            "node": "Extract Caption",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Caption": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "final image": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "final image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0c4def84-73c2-4388-8b8b-99dc44c1d8ef",
+  "meta": {
+    "instanceId": "6eceb24fe97649c73ccd344a5ea612866ebac8ae14b42783c766b90f0a56a2a9"
+  },
+  "id": "PWSTdO0UM40y8PZa",
+  "tags": []
+}

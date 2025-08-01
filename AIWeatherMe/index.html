@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"/>
+<title>AIWeatherMe</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<img alt="AIWeatherMe logo" id="logo" src="ailogo.png"/>
+<div class="card">
+<h2>Upload selfie</h2>
+<form enctype="multipart/form-data" id="uploadForm">
+<input accept="image/*" name="data" required="" type="file"/>
+<button type="submit">Generate image</button>
+</form>
+<div class="hidden" id="result">
+<a href="#" id="imageLink" target="_blank">Deschide imaginea</a>
+<div id="captionContainer">{{ caption will appear here }}</div>
+<img alt="Imagine generată" id="finalImage" src="#"/>
+
+<div id="instagramForm" style="margin-top: 30px; display: none;">
+  <h3>Enter Instagram account</h3>
+  <input type="text" id="instaUsername" placeholder="Instagram username"><br><br>
+  <input type="password" id="instaPassword" placeholder="Instagram password"><br><br>
+  <button id="postToInstagramBtn">Post on Instagram</button>
+</div>
+</div>
+</div>
+<div id="loader">
+<div class="spinner"></div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
